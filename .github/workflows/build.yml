@@ -20,7 +20,7 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20.x"
+          node-version: "22.x"
 
       # 复制环境变量文件
       - name: Copy .env.example
@@ -34,7 +34,7 @@ jobs:
       # 安装项目依赖
       - name: Install Dependencies
         run: |
-          npm install -g pnpm
+          npm install -g pnpm@10.22.0
           pnpm install
 
       # 构建程序
