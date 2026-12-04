@@ -136,6 +136,16 @@ const siteIcon = {
 
 在 `src/assets/socialLinks.json` 中可以自定义社交链接。
 
+### 一言
+
+在 `.env` 中配置一言接口地址，未设置或留空时使用 `https://v1.hitokoto.cn`：
+
+```ini
+VITE_HITOKOTO_API = "https://v1.hitokoto.cn"
+```
+
+自定义接口须支持 GET，返回包含 `hitokoto`（正文）和 `from`（出处）字段的 JSON，并允许主页的浏览器跨域请求（CORS）。修改配置后需重启开发服务；已部署的站点需重新构建并部署。
+
 ### 天气
 
 使用 [UAPI 天气接口](https://uapis.cn/docs/api-reference/get-misc-weather) 按访问者 IP 查询地区和实时天气，无需配置 Key。请求超时时间为 8 秒；使用代理时，定位结果可能是代理出口所在地。

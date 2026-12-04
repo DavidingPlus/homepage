@@ -60,6 +60,16 @@ pnpm build
 
 > Once the build is complete, the files in the `dist` folder can be uploaded to the server or imported and automatically deployed with one click using a hosting platform such as `Vercel`.
 
+### Hitokoto
+
+Set `VITE_HITOKOTO_API` in `.env` to use your own quote endpoint. If unset or blank, it defaults to `https://v1.hitokoto.cn`.
+
+```ini
+VITE_HITOKOTO_API = "https://v1.hitokoto.cn"
+```
+
+Custom endpoints must support GET, return JSON with `hitokoto` (text) and `from` (source) fields, and allow browser requests from your site via CORS. Restart the development server after changing `.env`, or rebuild and redeploy the production site.
+
 ### Weather
 
 The [UAPI weather API](https://uapis.cn/docs/api-reference/get-misc-weather) provides location and current weather based on the visitor's IP, without an API key. Requests time out after 8 seconds. When using a proxy, the location may reflect the proxy's exit point.
