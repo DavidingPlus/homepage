@@ -62,11 +62,13 @@ pnpm build
 
 ### Weather
 
-Weather and area access requires `高德开放平台` related API
+The [UAPI weather API](https://uapis.cn/docs/api-reference/get-misc-weather) provides location and current weather based on the visitor's IP, without an API key. Requests time out after 8 seconds. When using a proxy, the location may reflect the proxy's exit point.
 
-- Go to [高德开放平台控制台](https://console.amap.com/dev/index) to create a `Key` of type `Web Service` and fill the `Key` into `VITE_WEATHER_KEY` in `.env` 
+Set `VITE_WEATHER_API` in `.env` to use your own endpoint. If unset or blank, it defaults to `https://uapis.cn/api/v1/misc/weather`.
 
-It can also be replaced by other methods
+Custom endpoints must support GET and return a JSON object with required fields `city` (string), `weather` (string), and `temperature` (number or numeric string). Optional fields are `adcode`, `wind_direction`, and `wind_power`. Cross-origin endpoints must allow browser requests from your site via CORS.
+
+Restart the development server after changing `.env`, or rebuild and redeploy the production site.
 
 ### Music
 
@@ -142,7 +144,7 @@ make clean all
 
 * [韩小韩 WebAPI 接口](https://api.vvhan.com/)
 * [搏天 API](https://api.btstu.cn/doc/sjbz.php)
-* [高德开放平台](https://lbs.amap.com/)
+* [UAPI Weather API](https://uapis.cn/docs/api-reference/get-misc-weather)
 * [Hitokoto 一言](https://hitokoto.cn/)
 
 <a title="SSL" target="_blank" href="https://myssl.com/seal/detail?domain=blog.imsyy.top"><img src="https://img.shields.io/badge/MySSL-安全认证-brightgreen"></a>&nbsp;<a title="CDN" target="_blank" href="https://cdnjs.com/"><img src="https://img.shields.io/badge/CDN-Cloudflare-blue"></a>&nbsp;<a title="Copyright" target="_blank" href="https://imsyy.top/"><img src="https://img.shields.io/badge/Copyright%20%C2%A9%202020--2023-%E7%84%A1%E5%90%8D-red"></a>

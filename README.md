@@ -138,11 +138,28 @@ const siteIcon = {
 
 ### 天气
 
-天气及地区获取需要 `高德开放平台` 相关 API
+使用 [UAPI 天气接口](https://uapis.cn/docs/api-reference/get-misc-weather) 按访问者 IP 查询地区和实时天气，无需配置 Key。请求超时时间为 8 秒；使用代理时，定位结果可能是代理出口所在地。
 
-- 前往 [高德开放平台控制台](https://console.amap.com/dev/index) 创建一个 `Web 服务` 类型的 `Key`，并将 `Key` 填入 `.env` 中的 `VITE_WEATHER_KEY` 中
+可在 `.env` 中修改天气接口地址，未设置或留空时使用 UAPI：
 
-也可自行更换其他方式
+```ini
+VITE_WEATHER_API = "https://uapis.cn/api/v1/misc/weather"
+```
+
+自定义接口须支持 GET，直接返回以下格式的 JSON；其中 `city`、`weather`、`temperature` 必填，其余字段可省略。跨域接口需允许主页的浏览器请求（CORS）。
+
+```json
+{
+  "city": "北京市",
+  "adcode": "110000",
+  "weather": "晴",
+  "temperature": 20,
+  "wind_direction": "北风",
+  "wind_power": "1-2"
+}
+```
+
+修改配置后需重启开发服务；已部署的站点需重新构建并部署。
 
 ### 音乐
 
@@ -237,8 +254,7 @@ if (type == 0) {
 
 - [韩小韩 WebAPI 接口](https://api.vvhan.com/)
 - [搏天 API](https://api.btstu.cn/doc/sjbz.php)
-- [教书先生 API](https://api.oioweb.cn/doc/weather/GetWeather)
-- [高德开放平台](https://lbs.amap.com/)
+- [UAPI 天气接口](https://uapis.cn/docs/api-reference/get-misc-weather)
 - [Hitokoto 一言](https://hitokoto.cn/)
 
 ## Star History

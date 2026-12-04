@@ -53,23 +53,37 @@ export const getHitokoto = async () => {
  * 天气
  */
 
-// 获取高德地理位置信息
-export const getAdcode = async (key) => {
-  const res = await fetch(`https://restapi.amap.com/v3/ip?key=${key}`);
-  return await res.json();
-};
-
-// 获取高德地理天气信息
-export const getWeather = async (key, city) => {
-  const res = await fetch(
-    `https://restapi.amap.com/v3/weather/weatherInfo?key=${key}&city=${city}`,
-  );
-  return await res.json();
-};
-
-// 获取教书先生天气 API
-// https://api.oioweb.cn/doc/weather/GetWeather
-export const getOtherWeather = async () => {
-  const res = await fetch("https://api.oioweb.cn/api/weather/GetWeather");
-  return await res.json();
+// 接口需返回 UAPI 格式：https://uapis.cn/docs/api-reference/get-misc-weather
+export const getCurrentWeather = async (apiUrl) => {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch(apiUrl?.trim() || "https://uapis.cn/api/v1/misc/weather", {
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error(`天气接口请求失败：HTTP ${res.status}`);
+    const data = await res.json();
+    if (
+      typeof data?.city !== "string" ||
+      !data.city.trim() ||
+      typeof data.weather !== "string" ||
+      !data.weather.trim() ||
+      !["string", "number"].includes(typeof data.temperature) ||
+      String(data.temperature).trim() === "" ||
+      !Number.isFinite(Number(data.temperature))
+    ) {
+      throw new Error("天气接口未返回有效天气");
+    }
+    return {
+      adCode: { city: data.city, adcode: data.adcode },
+      weather: {
+        weather: data.weather,
+        temperature: data.temperature,
+        winddirection: data.wind_direction,
+        windpower: data.wind_power,
+      },
+    };
+  } finally {
+    clearTimeout(timeout);
+  }
 };
