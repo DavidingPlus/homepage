@@ -6,7 +6,7 @@
       class="bg"
       alt="cover"
       @load="imgLoadComplete"
-      @error.once="imgLoadError"
+      @error="imgLoadError"
       @animationend="imgAnimationEnd"
     />
     <div :class="store.backgroundShow ? 'gray hidden' : 'gray'" />
@@ -41,11 +41,11 @@ const changeBg = (type) => {
   if (type == 0) {
     bgUrl.value = `/images/background${bgRandom}.jpg`;
   } else if (type == 1) {
-    bgUrl.value = "https://api.dujin.org/bing/1920.php";
+    bgUrl.value = import.meta.env.VITE_WALLPAPER_DAILY_URL;
   } else if (type == 2) {
-    bgUrl.value = "https://api.vvhan.com/api/wallpaper/views";
+    bgUrl.value = import.meta.env.VITE_WALLPAPER_SCENERY_URL;
   } else if (type == 3) {
-    bgUrl.value = "https://api.vvhan.com/api/wallpaper/acg";
+    bgUrl.value = import.meta.env.VITE_WALLPAPER_ANIME_URL;
   }
 };
 
@@ -68,6 +68,8 @@ const imgAnimationEnd = () => {
 
 // 图片显示失败
 const imgLoadError = () => {
+  // 默认壁纸也加载失败时停止回退，避免重复请求。
+  if (bgUrl.value === `/images/background${bgRandom}.jpg`) return;
   console.error("壁纸加载失败：", bgUrl.value);
   ElMessage({
     message: "壁纸加载失败，已临时切换回默认",
