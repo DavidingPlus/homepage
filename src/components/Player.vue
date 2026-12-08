@@ -16,8 +16,28 @@
     @play="onPlay"
     @pause="onPause"
     @timeupdate="onTimeUp"
+    @loadedmetadata="updateProgress"
+    @durationchange="updateProgress"
+    @emptied="updateProgress"
     @error="loadMusicError"
   />
+  <Teleport to="body">
+    <div v-if="duration > 0" class="music-progress">
+      <span class="progress-time">{{ formatTime(currentTime) }} / {{ formatTime(duration) }}</span>
+      <input
+        type="range"
+        aria-label="音乐播放进度"
+        :aria-valuetext="`${formatTime(currentTime)} / ${formatTime(duration)}`"
+        min="0"
+        :max="duration"
+        step="0.1"
+        :value="currentTime"
+        :style="{ '--progress': `${(currentTime / duration) * 100}%` }"
+        @input="seek"
+        @keydown.space.stop.prevent
+      />
+    </div>
+  </Teleport>
 </template>
 
 <script setup>
@@ -36,6 +56,28 @@ const playList = ref([]);
 
 // 歌曲播放项
 const playIndex = ref(0);
+
+const currentTime = ref(0);
+const duration = ref(0);
+
+const updateProgress = () => {
+  const audio = player.value?.audioRef;
+  duration.value = Number.isFinite(audio?.duration) ? Math.max(0, audio.duration) : 0;
+  currentTime.value = Number.isFinite(audio?.currentTime)
+    ? Math.min(duration.value, Math.max(0, audio.currentTime))
+    : 0;
+};
+
+const seek = (event) => {
+  if (duration.value <= 0) return;
+  player.value.seek(Number(event.target.value));
+  updateProgress();
+};
+
+const formatTime = (seconds) => {
+  const minutes = Math.floor(seconds / 60);
+  return `${minutes}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+};
 
 // 配置项
 const props = defineProps({
@@ -137,6 +179,7 @@ const onPause = () => {
 
 // 音频时间更新事件
 const onTimeUp = () => {
+  updateProgress();
   let lyrics = player.value.aplayer.lyrics[playIndex.value];
   let lyricIndex = player.value.aplayer.lyricIndex;
   if (!lyrics || !lyrics[lyricIndex]) {
@@ -201,31 +244,111 @@ defineExpose({ playToggle, changeVolume, changeSong, toggleList });
 </script>
 
 <style lang="scss" scoped>
+.music-progress {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 16px;
+  z-index: 10;
+
+  .progress-time {
+    position: absolute;
+    right: 12px;
+    bottom: 22px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #00000080;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &:hover .progress-time,
+  &:focus-within .progress-time {
+    opacity: 1;
+  }
+
+  input {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 16px;
+    background: transparent;
+    cursor: pointer;
+
+    &::-webkit-slider-runnable-track {
+      height: 4px;
+      background: linear-gradient(to right, #efefef var(--progress), #ffffff40 var(--progress));
+    }
+
+    &::-moz-range-track {
+      height: 4px;
+      background: #ffffff40;
+    }
+
+    &::-moz-range-progress {
+      height: 4px;
+      background: #efefef;
+    }
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      margin-top: -4px;
+      border-radius: 50%;
+      background: #efefef;
+    }
+
+    &::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border: 0;
+      border-radius: 50%;
+      background: #efefef;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #efefef;
+      outline-offset: -2px;
+    }
+  }
+}
+
 .aplayer {
   width: 80%;
   border-radius: 6px;
   font-family: "HarmonyOS_Regular", sans-serif !important;
+
   :deep(.aplayer-body) {
     background-color: transparent;
+
     .aplayer-pic {
       display: none;
     }
+
     .aplayer-info {
       margin-left: 0;
       background-color: #ffffff40;
       border-color: transparent !important;
+
       .aplayer-music {
         flex-grow: initial;
         margin-bottom: 2px;
         overflow: initial;
+
         .aplayer-title {
           font-size: 16px;
           margin-right: 6px;
         }
+
         .aplayer-author {
           color: #efefef;
         }
       }
+
       .aplayer-lrc {
         text-align: left;
         margin: 7px 0 6px 6px;
@@ -242,41 +365,51 @@ defineExpose({ playToggle, changeVolume, changeSong, toggleList });
           hsla(0deg, 0%, 100%, 0.6) 90%,
           hsla(0deg, 0%, 100%, 0)
         );
+
         &::before,
         &::after {
           display: none;
         }
+
         p {
           color: #efefef;
         }
+
         .aplayer-lrc-current {
           font-size: 0.95rem;
           margin-bottom: 4px !important;
         }
       }
+
       .aplayer-controller {
         display: none;
       }
     }
   }
+
   :deep(.aplayer-list) {
     margin-top: 6px;
     height: v-bind(listHeight);
     background-color: transparent;
+
     ol {
       &::-webkit-scrollbar-track {
         background-color: transparent;
       }
+
       li {
         border-color: transparent;
+
         &.aplayer-list-light {
           background: #ffffff40;
           border-radius: 6px;
         }
+
         &:hover {
           background: #ffffff26 !important;
           border-radius: 6px !important;
         }
+
         .aplayer-list-index,
         .aplayer-list-author {
           color: #efefef;
