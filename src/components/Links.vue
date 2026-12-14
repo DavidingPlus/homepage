@@ -1,9 +1,7 @@
 <template>
   <div v-if="siteLinks[0]" class="links">
     <div class="line">
-      <Icon size="20">
-        <Link />
-      </Icon>
+      <Icon :icon="linkIcon" width="20" height="20" />
       <span class="title">网站列表</span>
     </div>
     <!-- 网站列表 -->
@@ -27,9 +25,7 @@
               :style="index < 3 ? 'margin-bottom: 20px' : null"
               @click="jumpLink(item)"
             >
-              <Icon size="26">
-                <component :is="siteIcon[item.icon]" />
-              </Icon>
+              <Icon :icon="siteIcon[item.icon]" width="26" height="26" />
               <span class="name text-hidden">{{ item.name }}</span>
             </div>
           </el-col>
@@ -41,9 +37,22 @@
 </template>
 
 <script setup>
-import { Icon } from "@vicons/utils";
-// 可前往 https://www.xicons.org 自行挑选并在此处引入
-import { Link, Blog, CompactDisc, Cloud, Compass, Book, Fire, LaptopCode, FileCode, Tools, Newspaper, Google, Code, Gamepad, } from "@vicons/fa"; // 注意使用正确的类别
+import { Icon } from "@iconify/vue";
+// 图标数据随项目打包，浏览器不需要请求 Iconify API。
+import linkIcon from "@iconify-icons/fa-solid/link";
+import blogIcon from "@iconify-icons/fa-solid/blog";
+import compactDiscIcon from "@iconify-icons/fa-solid/compact-disc";
+import cloudIcon from "@iconify-icons/fa-solid/cloud";
+import compassIcon from "@iconify-icons/fa-solid/compass";
+import bookIcon from "@iconify-icons/fa-solid/book";
+import fireIcon from "@iconify-icons/fa-solid/fire";
+import laptopCodeIcon from "@iconify-icons/fa-solid/laptop-code";
+import fileCodeIcon from "@iconify-icons/fa-solid/file-code";
+import toolsIcon from "@iconify-icons/fa-solid/tools";
+import newspaperIcon from "@iconify-icons/fa-solid/newspaper";
+import googleIcon from "@iconify-icons/fa-brands/google";
+import codeIcon from "@iconify-icons/fa-solid/code";
+import gamepadIcon from "@iconify-icons/fa-solid/gamepad";
 import { mainStore } from "@/store";
 import { Swiper, SwiperSlide } from "swiper/vue";
 import { Pagination, Mousewheel } from "swiper/modules";
@@ -63,19 +72,19 @@ const siteLinksList = computed(() => {
 
 // 网站链接图标
 const siteIcon = {
-  Blog,
-  Cloud,
-  CompactDisc,
-  Compass,
-  Book,
-  Fire,
-  LaptopCode,
-  FileCode,
-  Tools,
-  Newspaper,
-  Google,
-  Code,
-  Gamepad
+  Blog: blogIcon,
+  Cloud: cloudIcon,
+  CompactDisc: compactDiscIcon,
+  Compass: compassIcon,
+  Book: bookIcon,
+  Fire: fireIcon,
+  LaptopCode: laptopCodeIcon,
+  FileCode: fileCodeIcon,
+  Tools: toolsIcon,
+  Newspaper: newspaperIcon,
+  Google: googleIcon,
+  Code: codeIcon,
+  Gamepad: gamepadIcon,
 };
 
 // 链接跳转
