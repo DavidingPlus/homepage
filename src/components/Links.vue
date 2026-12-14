@@ -25,7 +25,8 @@
               :style="index < 3 ? 'margin-bottom: 20px' : null"
               @click="jumpLink(item)"
             >
-              <Icon :icon="siteIcon[item.icon]" width="26" height="26" />
+              <img v-if="siteLogo[item.icon]" :src="siteLogo[item.icon]" class="site-logo" alt="" />
+              <Icon v-else :icon="siteIcon[item.icon]" width="26" height="26" />
               <span class="name text-hidden">{{ item.name }}</span>
             </div>
           </el-col>
@@ -53,6 +54,9 @@ import newspaperIcon from "@iconify-icons/fa-solid/newspaper";
 import googleIcon from "@iconify-icons/fa-brands/google";
 import codeIcon from "@iconify-icons/fa-solid/code";
 import gamepadIcon from "@iconify-icons/fa-solid/gamepad";
+import larkLogo from "@/assets/logo/larksdk.png";
+import mleagueLogo from "@/assets/logo/mleague.svg";
+import blackMythWukongLogo from "@/assets/logo/black-myth-wukong.svg";
 import { mainStore } from "@/store";
 import { Swiper, SwiperSlide } from "swiper/vue";
 import { Pagination, Mousewheel } from "swiper/modules";
@@ -69,6 +73,13 @@ const siteLinksList = computed(() => {
   }
   return result;
 });
+
+// 本地网站标识
+const siteLogo = {
+  LarkSDK: larkLogo,
+  MLeague: mleagueLogo,
+  BlackMythWukong: blackMythWukongLogo,
+};
 
 // 网站链接图标
 const siteIcon = {
@@ -166,6 +177,13 @@ onMounted(() => {
 
       &:active {
         transform: scale(1);
+      }
+
+      .site-logo {
+        width: 26px;
+        height: 26px;
+        object-fit: contain;
+        flex-shrink: 0;
       }
 
       .name {
