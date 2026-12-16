@@ -25,9 +25,16 @@
               :style="index < 3 ? 'margin-bottom: 20px' : null"
               @click="jumpLink(item)"
             >
-              <img v-if="siteLogo[item.icon]" :src="siteLogo[item.icon]" class="site-logo" alt="" />
-              <Icon v-else :icon="siteIcon[item.icon]" width="26" height="26" />
-              <span class="name text-hidden">{{ item.name }}</span>
+              <span class="site-icon" aria-hidden="true">
+                <img
+                  v-if="siteLogo[item.icon]"
+                  :src="siteLogo[item.icon]"
+                  class="site-logo"
+                  alt=""
+                />
+                <Icon v-else :icon="siteIcon[item.icon]" width="28" height="28" />
+              </span>
+              <span ref="linkNames" class="name">{{ item.name }}</span>
             </div>
           </el-col>
         </el-row>
@@ -57,12 +64,34 @@ import gamepadIcon from "@iconify-icons/fa-solid/gamepad";
 import larkLogo from "@/assets/logo/larksdk.png";
 import mleagueLogo from "@/assets/logo/mleague.svg";
 import blackMythWukongLogo from "@/assets/logo/black-myth-wukong.svg";
+import betterRemoteCommanderLogo from "@/assets/logo/better-remote-commander.svg";
 import { mainStore } from "@/store";
 import { Swiper, SwiperSlide } from "swiper/vue";
 import { Pagination, Mousewheel } from "swiper/modules";
 import siteLinks from "@/assets/siteLinks.json";
 
 const store = mainStore();
+const linkNames = ref([]);
+let linkResizeObserver;
+
+// 平衡换行不会收紧文本框；按实际最长行定宽，让 Flex 居中可见的图文组合。
+const fitLinkNames = () => {
+  const names = linkNames.value;
+  names.forEach((name) => (name.style.width = ""));
+  const widths = names.map((name) => {
+    // 换算回布局尺寸，避免卡片悬浮或入场缩放影响测量。
+    const scale = name.getBoundingClientRect().width / parseFloat(getComputedStyle(name).width);
+    if (!scale) return 0;
+    const range = document.createRange();
+    range.selectNodeContents(name);
+    return Math.ceil(
+      Math.max(0, ...Array.from(range.getClientRects(), (rect) => rect.width / scale)),
+    );
+  });
+  names.forEach((name, index) => {
+    if (widths[index]) name.style.width = `${widths[index]}px`;
+  });
+};
 
 // 计算网站链接
 const siteLinksList = computed(() => {
@@ -79,6 +108,7 @@ const siteLogo = {
   LarkSDK: larkLogo,
   MLeague: mleagueLogo,
   BlackMythWukong: blackMythWukongLogo,
+  BetterRemoteCommander: betterRemoteCommanderLogo,
 };
 
 // 网站链接图标
@@ -109,6 +139,15 @@ const jumpLink = (data) => {
 
 onMounted(() => {
   console.log(siteLinks);
+  linkResizeObserver = new ResizeObserver(fitLinkNames);
+  linkNames.value.forEach((name) => linkResizeObserver.observe(name.parentElement));
+  document.fonts.ready.then(fitLinkNames);
+  document.fonts.addEventListener("loadingdone", fitLinkNames);
+});
+
+onBeforeUnmount(() => {
+  linkResizeObserver?.disconnect();
+  document.fonts.removeEventListener("loadingdone", fitLinkNames);
 });
 </script>
 
@@ -166,8 +205,10 @@ onMounted(() => {
       align-items: center;
       flex-direction: row;
       justify-content: center;
+      gap: 8px;
       padding: 0 10px;
       animation: fade 0.5s;
+      container-type: inline-size;
 
       &:hover {
         transform: scale(1.02);
@@ -179,36 +220,47 @@ onMounted(() => {
         transform: scale(1);
       }
 
-      .site-logo {
-        width: 26px;
-        height: 26px;
-        object-fit: contain;
-        flex-shrink: 0;
+      .site-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 28px;
+        width: 28px;
+        height: 28px;
+
+        .site-logo {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+        }
       }
 
       .name {
-        font-size: 1.1rem;
-        margin-left: 8px;
-      }
-      @media (min-width: 720px) and (max-width: 820px) {
-        .name {
-          display: none;
-        }
+        min-width: 0;
+        font-size: clamp(0.875rem, 10cqi, 1.15rem);
+        line-height: 1.2;
+        text-align: left;
+        text-wrap: balance;
+        overflow-wrap: anywhere;
       }
       @media (max-width: 720px) {
         height: 80px;
       }
       @media (max-width: 460px) {
+        // 上下布局为图标和多行名称预留空间。
+        height: 100px;
         flex-direction: column;
         .name {
-          font-size: 1rem;
-          margin-left: 0;
-          margin-top: 8px;
+          flex-shrink: 0;
+          text-align: center;
         }
       }
     }
     @media (max-width: 720px) {
       height: 180px;
+    }
+    @media (max-width: 460px) {
+      height: 220px;
     }
   }
 }
