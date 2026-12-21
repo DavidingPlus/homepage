@@ -90,6 +90,17 @@ docker run -p 12445:12445 -d home
 3. 按需修改 `/.env` 文件中的配置
 4. 点击 `Deploy`，即可成功部署
 
+### 页脚备案
+
+在 `.env` 中通过 `VITE_SITE_ICP` 配置 ICP 备案号。公安联网备案需要同时填写完整备案编号 `VITE_SITE_MPS` 和查询链接中的数字编码 `VITE_SITE_MPS_CODE`。
+
+```ini
+VITE_SITE_MPS = "川公网安备51019002011222号"
+VITE_SITE_MPS_CODE = "51019002011222"
+```
+
+请填写你的网站备案信息。公安备案的任一项留空时，页脚会隐藏该备案，ICP备案可单独配置。图标位于 `public/images/icon/mps.png`，来源为 [全国互联网安全管理服务平台下载中心](https://beian.mps.gov.cn/static/national%20emblem.png)。修改配置后，重启开发服务器或重新构建部署。
+
 ### 网站链接
 
 在 `src/assets/siteLinks.json` 中可以自定义网站链接（以指向自己的网站）:

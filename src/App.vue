@@ -243,9 +243,6 @@ onBeforeUnmount(() => {
     .menu {
       left: 167.5px; // 391px * 0.5 - 28px
     }
-    .f-ter {
-      width: 391px;
-    }
     @media (min-height: 721px) {
       overflow-y: hidden;
     }

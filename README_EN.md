@@ -60,6 +60,17 @@ pnpm build
 
 > Once the build is complete, the files in the `dist` folder can be uploaded to the server or imported and automatically deployed with one click using a hosting platform such as `Vercel`.
 
+### Footer filing information
+
+Set `VITE_SITE_ICP` in `.env` to display the site's ICP filing number. For a public security filing, set `VITE_SITE_MPS` to the full filing label and `VITE_SITE_MPS_CODE` to the numeric code in the lookup URL.
+
+```ini
+VITE_SITE_MPS = "川公网安备51019002011222号"
+VITE_SITE_MPS_CODE = "51019002011222"
+```
+
+Use your own site's filing information. Leaving either public security filing variable blank hides that entry. The ICP filing is configured independently. The icon at `public/images/icon/mps.png` comes from the [National Internet Security Management Service Platform download center](https://beian.mps.gov.cn/static/national%20emblem.png). Restart the development server after changing `.env`, or rebuild and redeploy the production site.
+
 ### Hitokoto
 
 Set `VITE_HITOKOTO_API` in `.env` to use your own quote endpoint. If unset or blank, it defaults to `https://v1.hitokoto.cn`.
